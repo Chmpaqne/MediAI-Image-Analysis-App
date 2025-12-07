@@ -6,7 +6,7 @@ MediAI is a web application that uses AI-powered language models to analyze medi
 
 ## ✨ Features
 
-- Upload medical images (e.g., X-rays, scans)  
+- Upload medical images
 - Ask detailed questions about the image content  
 - Receive AI-generated analysis and insights in natural language  
 - Clean and responsive UI built with Tailwind CSS  
