@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediAI - Medical Image Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary: #0066cc;
+            --primary-light: #e6f0ff;
+            --accent: #00d4aa;
+            --accent-light: #e6faf6;
+            --surface: #f8f9fa;
+            --surface-secondary: #ffffff;
+            --border: #e1e4e8;
+            --text-primary: #0d1117;
+            --text-secondary: #57606a;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--surface);
+            color: var(--text-primary);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #0052a3;
+        }
+
+        .card {
+            background: var(--surface-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .upload-zone {
+            border: 2px dashed var(--primary);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            background: var(--primary-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-zone:hover {
+            background: #d6e7ff;
+            border-color: #0052a3;
+        }
+
+        .icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 1rem;
+            background: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .response-box {
+            background: var(--primary-light);
+            border-left: 4px solid var(--primary);
+            padding: 1.5rem;
+            border-radius: 8px;
+            line-height: 1.6;
+
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            white-space: pre-wrap;
+        }
+
+        .success-alert {
+            background: var(--accent-light);
+            border: 1px solid var(--accent);
+            color: #0a6b51;
+            padding: 1rem;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .error-alert {
+            background: #ffe6e6;
+            border: 1px solid #ff6b6b;
+            color: #9a3030;
+            padding: 1rem;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .loading {
+            display: inline-block;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-gray-50 to-gray-100">
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div
+                    style="width: 40px; height: 40px; background: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700;">
+                    M</div>
+                <h1 class="text-xl font-bold text-gray-900">MediAI</h1>
+            </div>
+            <nav class="hidden md:flex items-center gap-8 text-sm text-gray-600">
+
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-6 py-12">
+        <!-- Hero Section -->
+        <div class="text-center mb-12">
+            <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Medical Image Analysis</h2>
+            <p class="text-lg text-gray-600 max-w-2xl mx-auto">Upload medical images and get instant AI-powered analysis
+                powered by advanced language models</p>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+
+            <!-- Upload Section -->
+            <div class="lg:col-span-1">
+                <div class="card p-8">
+                    <div class="icon" style="background: var(--primary-light);">
+                        <span style="color: var(--primary); font-size: 28px;">📷</span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Upload Image</h3>
+
+                    <div class="upload-zone" id="upload-zone">
+                        <div style="color: var(--primary); font-weight: 600; margin-bottom: 0.5rem;">Click to upload
+                        </div>
+                        <div style="color: var(--text-secondary); font-size: 14px;">or drag and drop</div>
+                        <input type="file" id="image-upload" accept="image/*" class="hidden" />
+                    </div>
+
+                    <div id="image-container" class="hidden mt-6">
+                        <img id="display-image" src="/placeholder.svg" alt="Uploaded medical image"
+                            class="w-full rounded-lg object-cover" />
+                        <button onclick="document.getElementById('image-upload').click()"
+                            style="color: var(--text-secondary);"
+                            class="text-sm mt-3 hover:text-var(--primary) transition w-full text-center">Change
+                            Image</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Query Section -->
+            <div class="lg:col-span-2">
+                <div class="card p-8">
+                    <div class="icon" style="background: var(--accent-light);">
+                        <span style="color: var(--accent); font-size: 28px;">💬</span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Ask a Question</h3>
+
+                    <textarea id="query-input" placeholder="Describe what you'd like to know about the image..."
+                        rows="6"
+                        class="w-full p-4 border border-gray-200 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-[var(--primary)] focus:border-transparent"
+                        style="font-family: inherit;"></textarea>
+
+                    <button id="submit-query" class="btn-primary w-full mt-4 py-3 font-semibold">
+                        Analyze Image
+                    </button>
+
+                    <div class="success-alert" id="success-alert">✓ Analysis complete!</div>
+                    <div class="error-alert" id="error-alert"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Response Section -->
+        <div id="response-section" class="hidden">
+            <div class="mb-6">
+                <h3 class="text-2xl font-bold text-gray-900 mb-4">Analysis Results</h3>
+                <div class="response-box" id="response-container-llama">
+                    <div class="loading">Analyzing...</div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        const uploadZone = document.getElementById('upload-zone');
+        const uploadBtn = document.getElementById('upload-btn');
+        const imageUpload = document.getElementById('image-upload');
+        const displayImage = document.getElementById('display-image');
+        const imageContainer = document.getElementById('image-container');
+        const queryInput = document.getElementById('query-input');
+        const submitQuery = document.getElementById('submit-query');
+        const responseSection = document.getElementById('response-section');
+        const responseContainer = document.getElementById('response-container-llama');
+        const successAlert = document.getElementById('success-alert');
+        const errorAlert = document.getElementById('error-alert');
+
+        // Upload Zone Click
+        uploadZone.addEventListener('click', () => {
+            imageUpload.click();
+        });
+
+        // Drag & Drop
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.style.background = '#d6e7ff';
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.style.background = 'var(--primary-light)';
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.style.background = 'var(--primary-light)';
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                imageUpload.files = files;
+                handleImageUpload();
+            }
+        });
+
+        // Handle Image Upload
+        function handleImageUpload() {
+            const file = imageUpload.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    displayImage.src = e.target.result;
+                    imageContainer.classList.remove('hidden');
+                    uploadZone.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        imageUpload.addEventListener('change', handleImageUpload);
+
+        // Submit Query
+        submitQuery.addEventListener('click', async () => {
+            const image = imageUpload.files[0];
+            const query = queryInput.value;
+
+            if (!image) {
+                showError('Please upload a medical image first.');
+                return;
+            }
+
+            if (!query.trim()) {
+                showError('Please enter your question about the image.');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('image', image);
+            formData.append('query', query);
+
+            try {
+                submitQuery.disabled = true;
+                submitQuery.textContent = 'Analyzing... ⏳';
+                responseSection.classList.remove('hidden');
+                responseContainer.innerHTML = '<div class="loading">Processing your request...</div>';
+
+                const response = await fetch('/upload_and_query', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.detail || 'Failed to analyze the image.');
+                }
+
+                responseContainer.innerHTML = marked.parse(result.answer);
+                errorAlert.style.display = 'none';
+                successAlert.style.display = 'block';
+            } catch (error) {
+                console.error('Error:', error);
+                showError(error.message);
+            } finally {
+                submitQuery.disabled = false;
+                submitQuery.textContent = 'Analyze Image';
+            }
+        });
+
+        function showError(message) {
+            errorAlert.textContent = '⚠️ ' + message;
+            errorAlert.style.display = 'block';
+            successAlert.style.display = 'none';
+        }
+    </script>
+</body>
+
+</html>
